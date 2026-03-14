@@ -1,0 +1,54 @@
+name: BrowserStack Cross-Browser Login Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:  # Allow manual runs from GitHub UI
+
+jobs:
+  browserstack-test:
+    name: "Login Scenario · Cross-Browser"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: 📦 Install Dependencies
+        run: npm ci
+
+      - name: 📁 Create Reports Directory
+        run: mkdir -p reports/screenshots
+
+      - name: 🚀 Run BrowserStack Login Tests
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+        run: npm test
+
+      - name: 📊 Upload Test Reports & Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browserstack-reports-${{ github.run_number }}
+          path: reports/
+          retention-days: 30
+
+      - name: 🔗 Print BrowserStack Build Link
+        if: always()
+        run: |
+          echo "======================================="
+          echo "🔗 BrowserStack Automate Dashboard:"
+          echo "   https://automate.browserstack.com"
+          echo "   Project: EcommerceBS Hackathon"
+          echo "   Build:   Cross-Browser Login Suite"
+          echo "======================================="
